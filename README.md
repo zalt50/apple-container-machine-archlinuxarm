@@ -69,22 +69,41 @@ container machine run -n arch
 
 ## 🛠️ First-Time Setup: Install yay (AUR Helper)
 
-Because Apple maps your host user profile dynamically at boot, run these commands inside your active Arch terminal to compile and link yay cleanly to your personal user path:
+Run these steps inside the Arch microVM as your normal (non-root) user. makepkg must not be run as root.
+
+1) Update system and ensure build tools are present
 
 ```bash
-# 1. Install the Go compiler dependency
-sudo pacman -S --noconfirm go
-
-# 2. Clone and build yay natively
-git clone https://aur.archlinux.org/yay.git ~/yay
-cd ~/yay && makepkg -si --noconfirm
-
-# 3. Clean up the source files and Go compiler to reclaim disk space
-cd ~ && rm -rf ~/yay
-sudo pacman -Rns --noconfirm go
+sudo pacman -Syu --noconfirm
+# base-devel and git are included in the provided image, but rerun to be sure
+sudo pacman -S --needed --noconfirm base-devel git go
 ```
 
-Once finished, verify the installation by checking the utility version:
+2) Clone and build yay (run as normal user):
+
+```bash
+git clone https://aur.archlinux.org/yay.git ~/yay
+cd ~/yay && makepkg -si --noconfirm
+```
+
+3) Cleanup (optional):
+
+```bash
+cd ~ && rm -rf ~/yay
+sudo pacman -Rns --noconfirm go   # optional: remove Go to save space
+```
+
+Quick one-line copy-paste (run inside the VM as your user):
+
+```bash
+sudo pacman -Syu --noconfirm && sudo pacman -S --needed --noconfirm base-devel git go && git clone https://aur.archlinux.org/yay.git ~/yay && cd ~/yay && makepkg -si --noconfirm && cd ~ && rm -rf ~/yay && sudo pacman -Rns --noconfirm go
+```
+
+Optional notes:
+- If you encounter GPG key errors during makepkg, follow the makepkg output (usually `gpg --recv-keys <KEY>` or `pacman-key --recv-keys <KEY>`).
+- Keep `go` installed if you plan to build Go-based AUR packages frequently.
+
+Verify:
 
 ```bash
 yay --version
@@ -128,6 +147,8 @@ container image list
 ```
 
 **Note**: Do not delete `menci/archlinuxarm` or `ghcr.io/apple/containerization/vminit` as they are required system dependencies.
+
+Credit: Built on top of the `menci/archlinuxarm` base image — thanks to the image maintainer (menci). Upstream image: https://hub.docker.com/r/menci/archlinuxarm
 
 ### Purge Build Cache & Reset Build Engine
 

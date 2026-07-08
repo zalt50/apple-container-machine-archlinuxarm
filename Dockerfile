@@ -11,8 +11,9 @@ RUN pacman-key --init && \
 # System upgrade
 RUN pacman -Syu --noconfirm
 
-# Install utilities
+# Install utilities and development tools
 RUN pacman -S --noconfirm \
+    base-devel \
     systemd \
     openssh \
     iproute2 \
@@ -20,6 +21,7 @@ RUN pacman -S --noconfirm \
     curl \
     wget \
     vim \
+    git \
     sudo \
     man-db \
     man-pages
