@@ -1,19 +1,14 @@
-FROM menci/archlinuxarm:base
+FROM menci/archlinuxarm:base-devel
 
 # Disable CheckSpace and DisableSandbox globally FIRST
 RUN sed -i 's/^CheckSpace/#CheckSpace/' /etc/pacman.conf && \
     sed -i '/\[options\]/a DisableSandbox' /etc/pacman.conf
 
-# Initialize keys
-RUN pacman-key --init && \
-    pacman-key --populate archlinuxarm
-
-# System upgrade
-RUN pacman -Syu --noconfirm
-
 # Install utilities and development tools
-RUN pacman -S --noconfirm \
-    base-devel \
+RUN pacman-key --init && \
+    pacman-key --populate archlinuxarm && \
+    pacman -Syu --noconfirm && \
+    pacman -S --noconfirm --needed \
     systemd \
     openssh \
     iproute2 \
@@ -27,14 +22,13 @@ RUN pacman -S --noconfirm \
     man-pages
 
 # Cleanup and systemd configuration
-RUN pacman -Scc --noconfirm
-RUN systemctl set-default multi-user.target
-RUN systemctl mask \
+RUN systemctl set-default multi-user.target && \
+    systemctl mask \
       sys-fs-fuse-connections.mount \
       systemd-remount-fs.service \
-      dev-hugepages.mount
+      dev-hugepages.mount && \
+    pacman -Scc --noconfirm
 
 ENV container=docker
 STOPSIGNAL SIGRTMIN+3
 CMD ["/usr/lib/systemd/systemd"]
-
