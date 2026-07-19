@@ -67,6 +67,19 @@ Launch the environment. This command boots the microVM, processes the systemd la
 container machine run -n arch
 ```
 
+### 5. Configure XRDP Password
+
+The account created by Apple Container Machine is initially locked and cannot be used for XRDP authentication.
+
+Before connecting with Microsoft Remote Desktop, set a password for your account:
+
+```bash
+container machine run -n arch --root
+passwd <your-username>
+```
+
+After setting a password, connect to the machine using Microsoft Remote Desktop and the machine's current IP address.
+
 ## 🛠️ First-Time Setup: Install yay (AUR Helper)
 
 Run these steps inside the Arch microVM as your normal (non-root) user. makepkg must not be run as root.
