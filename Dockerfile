@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1.7
 FROM menci/archlinuxarm:base-devel
 
 # Disable CheckSpace and DisableSandbox globally FIRST
@@ -5,7 +6,8 @@ RUN sed -i 's/^CheckSpace/#CheckSpace/' /etc/pacman.conf && \
     sed -i '/\[options\]/a DisableSandbox' /etc/pacman.conf
 
 # Install utilities and development tools
-RUN pacman-key --init && \
+RUN --mount=type=cache,target=/var/cache/pacman/pkg,sharing=locked \
+    pacman-key --init && \
     pacman-key --populate archlinuxarm && \
     pacman -Syu --noconfirm && \
     pacman -S --noconfirm --needed \
