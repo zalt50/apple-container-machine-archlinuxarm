@@ -21,7 +21,40 @@ RUN --mount=type=cache,target=/var/cache/pacman/pkg,sharing=locked \
     git \
     sudo \
     man-db \
-    man-pages
+    man-pages \
+    xorg-server \
+    xorg-xinit \
+    xfce4 \
+    xfce4-goodies \
+    libfdk-aac \
+    ffmpeg \
+    fuse3 \
+    x264
+
+# Build AUR packages as non-root user
+RUN useradd -m builder && \
+    echo 'builder ALL=(ALL) NOPASSWD: ALL' > /etc/sudoers.d/builder && \
+    chmod 440 /etc/sudoers.d/builder
+
+USER builder
+WORKDIR /home/builder
+
+RUN --mount=type=cache,target=/home/builder/.cache,sharing=locked \
+    --mount=type=cache,target=/var/cache/pacman/pkg,sharing=locked \
+    git clone --depth=1 https://aur.archlinux.org/xrdp.git && \
+    cd xrdp && \
+    makepkg -si --noconfirm --skippgpcheck && \
+    cd .. && \
+    git clone --depth=1 https://aur.archlinux.org/xorgxrdp.git && \
+    cd xorgxrdp && \
+    makepkg -si --noconfirm --skippgpcheck
+
+USER root
+WORKDIR /
+
+# Cleanup builder user
+RUN userdel -r builder && \
+    rm -f /etc/sudoers.d/builder
 
 # Cleanup and systemd configuration
 RUN systemctl set-default multi-user.target && \
@@ -29,6 +62,7 @@ RUN systemctl set-default multi-user.target && \
       sys-fs-fuse-connections.mount \
       systemd-remount-fs.service \
       dev-hugepages.mount && \
+    systemctl enable xrdp && \
     pacman -Scc --noconfirm
 
 ENV container=docker
