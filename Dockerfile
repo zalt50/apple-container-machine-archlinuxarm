@@ -33,6 +33,12 @@ RUN --mount=type=cache,target=/var/cache/pacman/pkg,sharing=locked \
     pipewire \
     pipewire-pulse \
     wireplumber
+    fcitx5 \
+    fcitx5-skk \
+    fcitx5-configtool \
+    fcitx5-gtk \
+    skk-jisyo \
+    noto-fonts-cjk
 
 # Build AUR packages as non-root user
 RUN useradd -m builder && \
@@ -74,6 +80,8 @@ RUN systemctl set-default multi-user.target && \
     systemctl --global enable pipewire.socket && \
     systemctl --global enable pipewire-pulse.socket && \
     pacman -Scc --noconfirm
+
+COPY skel/ /etc/skel/
 
 ENV container=docker
 STOPSIGNAL SIGRTMIN+3
