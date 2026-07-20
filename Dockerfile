@@ -29,7 +29,10 @@ RUN --mount=type=cache,target=/var/cache/pacman/pkg,sharing=locked \
     libfdk-aac \
     ffmpeg \
     fuse3 \
-    x264
+    x264 \
+    pipewire \
+    pipewire-pulse \
+    wireplumber
 
 # Build AUR packages as non-root user
 RUN useradd -m builder && \
@@ -47,6 +50,11 @@ RUN --mount=type=cache,target=/home/builder/.cache,sharing=locked \
     cd .. && \
     git clone --depth=1 https://aur.archlinux.org/xorgxrdp.git && \
     cd xorgxrdp && \
+    makepkg -si --noconfirm --skippgpcheck && \
+    cd .. && \
+    git clone --depth=1 https://aur.archlinux.org/pipewire-module-xrdp.git && \
+    cd pipewire-module-xrdp && \
+    sed -i '/^arch=/c\arch=("x86_64" "aarch64")' PKGBUILD && \
     makepkg -si --noconfirm --skippgpcheck
 
 USER root
@@ -63,6 +71,8 @@ RUN systemctl set-default multi-user.target && \
       systemd-remount-fs.service \
       dev-hugepages.mount && \
     systemctl enable xrdp && \
+    systemctl --global enable pipewire.socket && \
+    systemctl --global enable pipewire-pulse.socket && \
     pacman -Scc --noconfirm
 
 ENV container=docker
